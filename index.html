@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Lịch sử &amp; Địa lí 7 – Cuối kì I</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:#eef2f7;color:#1f2937;line-height:1.6;padding-bottom:70px;
+  }
+  header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#3b82f6);
+    color:#fff;padding:30px 20px 36px;text-align:center;
+    box-shadow:0 6px 22px rgba(30,58,138,.28);
+  }
+  header h1{font-size:clamp(20px,4vw,30px);letter-spacing:.4px}
+  header p{opacity:.93;margin-top:8px;font-size:clamp(13px,2.4vw,15px)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 14px}
+  .panel{
+    background:#fff;border-radius:16px;padding:16px 18px;margin-top:-18px;
+    box-shadow:0 8px 26px rgba(31,41,55,.10);position:relative;z-index:2;
+  }
+  .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+  .checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+  label.check{display:flex;align-items:center;gap:7px;font-size:14.5px;cursor:pointer;user-select:none}
+  label.check input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer}
+  button.btn{
+    border:none;border-radius:10px;padding:10px 18px;font-size:14.5px;font-weight:600;
+    cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .btn-main{background:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.32)}
+  .btn-main:hover{background:#1d4ed8;transform:translateY(-1px)}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:14.5px;color:#374151}
+  .stats b{color:#1d4ed8;font-size:16px}
+  .progress{height:9px;background:#e5e7eb;border-radius:99px;margin-top:12px;overflow:hidden}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#2563eb);
+    border-radius:99px;transition:width .35s ease}
+
+  .part-title{
+    text-align:center;font-size:clamp(19px,3.4vw,26px);font-weight:800;
+    color:#1e3a8a;margin:34px 0 4px;letter-spacing:.4px;
+  }
+  .part-sub{text-align:center;color:#6b7280;font-size:13.8px;margin-bottom:12px}
+  .sub-title{
+    font-size:15.5px;font-weight:700;color:#1e40af;margin:26px 0 4px;
+    padding-left:11px;border-left:4px solid #3b82f6;
+  }
+
+  .card{
+    background:#fff;border-radius:16px;padding:18px 20px;margin-top:14px;
+    box-shadow:0 4px 16px rgba(31,41,55,.07);border-left:5px solid #c7d7f0;
+  }
+  .card.answered{border-left-color:#2563eb}
+  .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .qnum{
+    background:#e0ecff;color:#1e40af;font-weight:700;font-size:13px;
+    padding:3px 11px;border-radius:99px;white-space:nowrap;
+  }
+  .qtext{font-size:15.5px;font-weight:600;margin-bottom:13px}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;
+    background:#f7f9fc;border:1.6px solid #e2e8f0;border-radius:11px;
+    padding:11px 14px;font-size:14.8px;font-family:inherit;color:#1f2937;
+    cursor:pointer;transition:.16s;line-height:1.5;
+  }
+  .opt:hover:not(.locked){background:#eaf2ff;border-color:#93c5fd;transform:translateX(3px)}
+  .opt .letter{
+    flex:0 0 26px;height:26px;border-radius:50%;background:#e2e8f0;color:#334155;
+    display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px;
+  }
+  .opt .otext{flex:1}
+  .opt .mark{font-weight:800;font-size:16px;flex:0 0 18px;text-align:right}
+  .opt.locked{cursor:default}
+  .opt.correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+  .opt.correct .letter{background:#16a34a;color:#fff}
+  .opt.correct .mark{color:#16a34a}
+  .opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+  .opt.wrong .letter{background:#dc2626;color:#fff}
+  .opt.wrong .mark{color:#dc2626}
+  .opt.dim{opacity:.62}
+
+  .explain{
+    margin-top:13px;background:#f0f6ff;border:1px dashed #93c5fd;border-radius:11px;
+    padding:12px 15px;font-size:14.3px;color:#1e3a5f;animation:fade .3s ease;
+  }
+  .explain .extitle{font-weight:700;color:#1d4ed8;margin-bottom:5px;font-size:14px}
+  .explain .note{
+    margin-top:9px;background:#fff8e1;border-left:4px solid #f59e0b;
+    padding:9px 12px;border-radius:8px;font-size:13.6px;color:#78350f;
+  }
+  .hidden{display:none}
+  @keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+  /* ----- Đúng / Sai ----- */
+  .passage{
+    background:#f8fafc;border-left:4px solid #94a3b8;border-radius:9px;
+    padding:11px 14px;font-size:14.2px;color:#334155;margin-bottom:14px;
+  }
+  .passage p{margin-top:6px;font-style:italic}
+  .tf-row{
+    border-top:1px solid #eef2f7;padding:12px 0;
+    display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  }
+  .tf-row:first-of-type{border-top:none}
+  .tf-text{flex:1 1 320px;font-size:14.7px;line-height:1.55}
+  .tf-btns{display:flex;gap:8px;flex:0 0 auto}
+  .tf-btn{
+    width:46px;height:36px;border-radius:9px;border:1.6px solid #cbd5e1;
+    background:#f8fafc;color:#334155;font-weight:800;font-size:14px;
+    cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .tf-btn:hover:not(.locked){background:#eaf2ff;border-color:#93c5fd;transform:translateY(-1px)}
+  .tf-btn.locked{cursor:default}
+  .tf-btn.correct{background:#16a34a;border-color:#16a34a;color:#fff}
+  .tf-btn.wrong{background:#dc2626;border-color:#dc2626;color:#fff}
+  .tf-btn.dim{opacity:.5}
+  .tf-explain{
+    flex:1 1 100%;margin-top:8px;background:#f0f6ff;border-left:4px solid #3b82f6;
+    border-radius:8px;padding:9px 13px;font-size:13.9px;color:#1e3a5f;
+    animation:fade .3s ease;
+  }
+
+  /* ----- Trả lời ngắn ----- */
+  .short-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .short-input{
+    flex:1 1 220px;padding:11px 14px;border:1.6px solid #cbd5e1;border-radius:10px;
+    font-size:15px;font-family:inherit;outline:none;transition:.16s;background:#f8fafc;
+  }
+  .short-input:focus{border-color:#3b82f6;background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  .short-input.ok{border-color:#16a34a;background:#dcfce7}
+  .short-input.bad{border-color:#dc2626;background:#fee2e2}
+
+  /* ----- Tự luận ----- */
+  details.essay{
+    background:#fff;border-radius:14px;margin-top:12px;padding:0 18px;
+    box-shadow:0 4px 16px rgba(31,41,55,.07);border-left:5px solid #93c5fd;
+  }
+  details.essay summary{
+    cursor:pointer;padding:15px 0;font-weight:700;font-size:15.2px;color:#1e40af;
+    list-style:none;display:flex;gap:10px;align-items:flex-start;
+  }
+  details.essay summary::-webkit-details-marker{display:none}
+  details.essay summary::before{content:"▸";color:#2563eb;font-size:17px;transition:.2s;flex:0 0 auto}
+  details.essay[open] summary::before{transform:rotate(90deg)}
+  details.essay .body{padding:0 0 16px;font-size:14.6px;color:#374151}
+  details.essay .body ul{margin:6px 0 6px 22px}
+  details.essay .body li{margin-bottom:5px}
+  details.essay .body p{margin-bottom:8px}
+  table.data{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+  table.data th,table.data td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center}
+  table.data th{background:#e0ecff;color:#1e40af}
+
+  footer{text-align:center;color:#9ca3af;font-size:13px;margin-top:34px;padding:0 16px}
+  @media(max-width:520px){
+    .card{padding:15px}
+    .opt{font-size:14px;padding:10px 11px}
+    .panel{padding:14px}
+    .tf-text{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📜 Ôn tập Lịch sử &amp; Địa lí 7 – Cuối kì I</h1>
+  <p>Năm học 2026 – 2027 · Trắc nghiệm · Đúng–Sai · Trả lời ngắn · Tự luận</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="controls">
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="shuffleOpts" checked> Đảo thứ tự đáp án</label>
+        <label class="check"><input type="checkbox" id="shuffleQs"> Đảo thứ tự câu hỏi</label>
+      </div>
+      <button class="btn btn-main" id="resetBtn">↺ Làm lại &amp; đảo đề</button>
+    </div>
+    <div class="stats">
+      <span>Đã làm: <b id="doneCount">0</b>/<span id="totalCount">0</span></span>
+      <span>Đúng: <b id="correctCount">0</b></span>
+      <span>Tỉ lệ đúng: <b id="pct">0%</b></span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+
+  <div id="content"></div>
+
+  <footer>Chúc các em ôn tập tốt! 🌟</footer>
+</div>
+
+<script>
+/* =========================================================
+   DỮ LIỆU
+   ========================================================= */
+
+/* ---------- LỊCH SỬ: TRẮC NGHIỆM ---------- */
+const HISTORY_MC = [
+  {
+    q: "Ở Trung Quốc, so với nhà Tần – Hán, hình thức tuyển chọn quan lại của nhà Đường có điểm tiến bộ hơn là: thực hiện tuyển chọn thông qua hình thức",
+    options: ["thi cử.", "mua chức tước.", "giới thiệu.", "tiến cử."],
+    answer: 0,
+    explain: "Nhà Đường tuyển chọn quan lại chủ yếu qua thi cử (khoa cử), coi trọng học vấn và năng lực thực sự. Đây là điểm tiến bộ hơn hẳn thời Tần – Hán (chủ yếu dựa vào tiến cử, giới thiệu hoặc mua chức tước)."
+  },
+  {
+    q: "Nội dung nào sau đây thể hiện rõ nhất giá trị tư tưởng của văn học Ấn Độ thời kì phong kiến?",
+    options: [
+      "Đề cao quyền lực tuyệt đối của vua và tầng lớp quý tộc.",
+      "Chỉ tập trung ca ngợi chiến tranh và các cuộc chinh phục lãnh thổ.",
+      "Thể hiện chủ nghĩa nhân đạo, đề cao tư tưởng tự do và ca ngợi tình yêu đôi lứa.",
+      "Chủ yếu phản ánh hoạt động buôn bán và sự phát triển của kinh tế nông nghiệp."
+    ],
+    answer: 2,
+    explain: "Văn học Ấn Độ thời phong kiến (tiêu biểu như Sơ-kun-tơ-la của Ka-li-đa-sa) giàu tính nhân đạo: đề cao tình yêu, tự do, phê phán bất công và lễ giáo hà khắc — đó là giá trị tư tưởng nổi bật nhất."
+  },
+  {
+    q: "Điều kiện địa lí nào sau đây thuận lợi cho sự hình thành các đô thị cổ đại ở Hy Lạp và La Mã?",
+    options: [
+      "Có nhiều đồng bằng rộng lớn, đất đai màu mỡ, thuận lợi cho trồng lúa nước.",
+      "Có nhiều rừng rậm và đồng cỏ rộng lớn, thuận lợi cho chăn nuôi du mục.",
+      "Có nhiều vùng núi cao, khí hậu lạnh giá quanh năm.",
+      "Có nhiều vũng, vịnh, hải cảng sâu và rộng cùng các mỏ khoáng sản."
+    ],
+    answer: 3,
+    explain: "Hy Lạp và La Mã có bờ biển khúc khuỷu, nhiều vũng vịnh và hải cảng sâu rộng, lại giàu khoáng sản (sắt, bạc, đồng…). Điều kiện này thúc đẩy thủ công nghiệp và giao thương đường biển — cơ sở hình thành các đô thị cổ đại."
+  },
+  {
+    q: "Dưới thời Đường, chế độ phong kiến ở Trung Quốc",
+    options: ["mới được hình thành.", "bước đầu phát triển.", "phát triển đến đỉnh cao.", "lâm vào khủng hoảng."],
+    answer: 2,
+    explain: "Nhà Đường (618 – 907) được coi là thời kì thịnh vượng nhất của chế độ phong kiến Trung Quốc: kinh tế phát triển, chính trị ổn định, văn hóa rực rỡ, ảnh hưởng rộng ra khu vực."
+  },
+  {
+    q: "Một số tác phẩm văn học Ấn Độ thời phong kiến đã thể hiện tư tưởng chống lại quan niệm phân biệt đẳng cấp. Điều đó cho thấy văn học có vai trò như thế nào đối với đời sống xã hội?",
+    options: [
+      "Góp phần củng cố sự phân chia đẳng cấp trong xã hội.",
+      "Thể hiện tiếng nói nhân văn, góp phần phê phán những bất công và quan niệm xã hội lạc hậu.",
+      "Chủ yếu phục vụ mục đích tuyên truyền cho tầng lớp thống trị.",
+      "Làm cho những mâu thuẫn và bất bình đẳng trong xã hội biến mất hoàn toàn."
+    ],
+    answer: 1,
+    explain: "Văn học phản ánh tiếng nói nhân văn, lên án bất công và những quan niệm lạc hậu (như phân biệt đẳng cấp). Tuy nhiên văn học không thể xóa bỏ hoàn toàn mâu thuẫn xã hội — đó là vai trò của đấu tranh xã hội."
+  },
+  {
+    q: "Các đô thị cổ đại phương Đông thường được hình thành ở khu vực nào?",
+    options: [
+      "Vùng núi cao, có địa hình hiểm trở và khí hậu lạnh giá.",
+      "Lưu vực các dòng sông lớn như sông Nin, sông Ti-gơ-rơ và sông Ơ-phơ-rát.",
+      "Các vùng sa mạc rộng lớn, xa nguồn nước.",
+      "Những hòn đảo nhỏ nằm cách xa đất liền."
+    ],
+    answer: 1,
+    explain: "Các đô thị cổ đại phương Đông hình thành dọc lưu vực các dòng sông lớn (Nin, Ti-gơ-rơ, Ơ-phơ-rát, Ấn, Hằng…) vì nơi đây đất phù sa màu mỡ, nguồn nước dồi dào, thuận lợi cho nông nghiệp và tụ cư."
+  }
+];
+
+/* ---------- LỊCH SỬ: ĐÚNG – SAI ---------- */
+const HISTORY_TF = [
+  {
+    intro: `<div class="passage"><b>Đọc đoạn tư liệu sau:</b>
+      <p>“Đầu thế kỉ IV, San-dra Gúp-ta I lên ngôi, thống nhất đất nước và thành lập vương triều Gúp-ta. Dưới thời Gúp-ta, nông nghiệp, thủ công nghiệp và thương mại phát triển, đời sống nhân dân tương đối ổn định. Năm 1206, người Hồi giáo gốc Thổ Nhĩ Kỳ thành lập vương triều Đê-li ở miền Bắc Ấn Độ. Dưới thời Đê-li, nhà vua nắm quyền lực cao nhất, các chức vụ quan trọng chủ yếu do người Hồi giáo đảm nhiệm, còn tín đồ Hin-đu giáo chỉ được giữ những chức vụ không quan trọng.”</p></div>`,
+    items: [
+      {
+        text: "Đầu thế kỉ IV, San-dra Gúp-ta I lên ngôi, thống nhất đất nước và thành lập vương triều Gúp-ta.",
+        truth: true,
+        explain: "Đây là thông tin có ngay trong đoạn tư liệu: đầu thế kỉ IV, San-dra Gúp-ta I lên ngôi, thống nhất đất nước, lập vương triều Gúp-ta."
+      },
+      {
+        text: "Dưới thời vương triều Hồi giáo Đê-li, tín đồ Hin-đu giáo được nắm giữ những chức vụ quan trọng nhất trong bộ máy nhà nước, còn nhà vua không có quyền lực tối cao.",
+        truth: false,
+        explain: "Sai. Tư liệu ghi rõ: nhà vua nắm quyền lực cao nhất; các chức vụ quan trọng chủ yếu do người Hồi giáo đảm nhiệm; tín đồ Hin-đu giáo chỉ giữ chức vụ không quan trọng."
+      },
+      {
+        text: "Trong lĩnh vực văn hóa, đạo Hin-đu phát triển từ đạo Bà La Môn, Phật giáo tiếp tục phát triển; chữ Phạn đạt đến mức hoàn chỉnh và trở thành nguồn gốc của chữ viết Hin-đi ngày nay. Tuy nhiên, vở kịch Sơ-kun-tơ-la là tác phẩm do vua A-cơ-ba sáng tác.",
+        truth: false,
+        explain: "Sai ở chi tiết cuối: Sơ-kun-tơ-la là tác phẩm của nhà thơ – nhà soạn kịch Ka-li-đa-sa, không phải vua A-cơ-ba. Phần đầu về tôn giáo và chữ Phạn là đúng."
+      },
+      {
+        text: "Sự phát triển của nhiều tôn giáo, chữ viết và văn học cho thấy văn hóa Ấn Độ thời kì này có tính đa dạng, vừa kế thừa những giá trị truyền thống, vừa tiếp nhận các yếu tố văn hóa mới. Vì vậy, không nên xem văn hóa Ấn Độ giai đoạn này là một nền văn hóa khép kín, không có sự giao lưu.",
+        truth: true,
+        explain: "Đúng. Văn hóa Ấn Độ thời phong kiến đa dạng, dung hợp nhiều tôn giáo (Hin-đu, Phật, Hồi) và tiếp thu yếu tố văn hóa bên ngoài — không hề khép kín."
+      }
+    ]
+  },
+  {
+    intro: `<div class="passage"><b>Đọc đoạn tư liệu sau:</b>
+      <p>“Thế kỉ XIV, Vương quốc Lan Xang được thành lập ở khu vực Lào ngày nay. Đến thế kỉ XV, Vương quốc Ma-lắc-ca phát triển mạnh nhờ vị trí chiến lược trên tuyến thương mại hàng hải quốc tế, trở thành điểm dừng chân của nhiều thuyền buôn nước ngoài. Hoạt động trao đổi hàng hóa diễn ra sôi động, góp phần đưa Ma-lắc-ca trở thành một trung tâm thương mại quan trọng của Đông Nam Á.”</p></div>`,
+    items: [
+      {
+        text: "Vương quốc Lan Xang được thành lập vào thế kỉ XIV, tại khu vực Lào ngày nay.",
+        truth: true,
+        explain: "Đúng, khớp với câu đầu tiên của đoạn tư liệu."
+      },
+      {
+        text: "Vương quốc Ma-lắc-ca phát triển chủ yếu nhờ sản xuất nông nghiệp tự cung tự cấp, do nằm sâu trong nội địa và không có quan hệ với thương mại hàng hải quốc tế.",
+        truth: false,
+        explain: "Sai hoàn toàn. Ma-lắc-ca phát triển nhờ vị trí chiến lược trên tuyến thương mại hàng hải quốc tế, là điểm dừng chân của thuyền buôn nước ngoài — tức là nhờ thương mại hàng hải, không phải nông nghiệp tự cung tự cấp."
+      },
+      {
+        text: "Từ thế kỉ XIII, Phật giáo Tiểu thừa được truyền bá và phổ biến ở Lan Xang, Cam-pu-chia, các vương quốc của người Thái và người Miến Điện; Hồi giáo cũng được du nhập vào Đông Nam Á trong khoảng thế kỉ XII – XIII.",
+        truth: true,
+        explain: "Đúng. Đây là các nét chính của quá trình truyền bá tôn giáo vào Đông Nam Á thời phong kiến."
+      },
+      {
+        text: "Những công trình kiến trúc như khu đền Ăng-co, chùa Vàng ở Mi-an-ma và Thái Lan hiện nay chỉ còn giá trị tôn giáo, không có giá trị về lịch sử, nghệ thuật và du lịch.",
+        truth: false,
+        explain: "Sai. Các công trình này vừa có giá trị tôn giáo, vừa là di sản lịch sử – nghệ thuật quý giá và là điểm du lịch nổi tiếng (Ăng-co còn là Di sản văn hóa thế giới)."
+      }
+    ]
+  }
+];
+
+/* ---------- LỊCH SỬ: TỰ LUẬN ---------- */
+const HISTORY_ESSAY = [
+  {
+    title: "Câu 1a. Vì sao có thể khẳng định các đô thị giữ vai trò quan trọng trong sự hình thành và phát triển của các nền văn minh cổ đại?",
+    html: `<ul>
+      <li>Đô thị là trung tâm hành chính, chính trị, quân sự, kinh tế và giao thương của các quốc gia cổ đại, góp phần tổ chức và thúc đẩy đời sống xã hội.</li>
+      <li>Đô thị là nơi tập trung các hoạt động sáng tạo, phát triển văn hóa, khoa học, nghệ thuật; đồng thời là nơi lưu giữ và lan tỏa các thành tựu văn minh.</li>
+    </ul>`
+  },
+  {
+    title: "Câu 1b. Vì sao hoạt động của giới thương nhân đã góp phần thúc đẩy sự phát triển kinh tế và mở rộng giao lưu giữa các đô thị châu Âu thời trung đại?",
+    html: `<ul>
+      <li>Thương nhân thành lập các thương hội, tổ chức hội chợ, mở quầy đổi tiền, thúc đẩy hoạt động buôn bán và trao đổi hàng hóa giữa các đô thị.</li>
+      <li>Hoạt động thương mại thúc đẩy kinh tế hàng hóa phát triển, làm suy yếu nền kinh tế tự nhiên, khép kín trong các lãnh địa phong kiến và tăng cường giao lưu giữa các khu vực.</li>
+    </ul>`
+  },
+  {
+    title: "Câu 2a. Phân tích điều kiện địa lí, lịch sử hình thành và phát triển đô thị A-ten. Nhận xét vai trò của A-ten đối với nền văn minh Hy Lạp cổ đại.",
+    html: `<p><b>Tư liệu:</b> “A-ten là một thành bang quan trọng của Hy Lạp cổ đại, có nhiều mỏ khoáng sản, đặc biệt là sắt và bạc. Cảng Pi-rê có vị trí thuận lợi, tạo điều kiện phát triển giao thương đường biển. A-ten dần trở thành một trung tâm kinh tế, chính trị và văn hóa quan trọng của thế giới Hy Lạp cổ đại.”</p>
+      <ul>
+        <li><b>Điều kiện địa lí:</b> A-ten có vị trí gần biển, cảng Pi-rê thuận lợi cho giao thương đường biển; có nguồn khoáng sản như sắt, bạc phục vụ sản xuất thủ công nghiệp.</li>
+        <li><b>Điều kiện lịch sử:</b> Sự phát triển của thủ công nghiệp, thương mại và hoạt động giao lưu hàng hải tạo cơ sở kinh tế cho đô thị phát triển; A-ten trở thành một thành bang có tổ chức chính trị và đời sống xã hội tương đối phát triển.</li>
+        <li><b>Vai trò kinh tế, chính trị:</b> A-ten là trung tâm thương mại, chính trị quan trọng, góp phần thúc đẩy sự phát triển của thành bang Hy Lạp.</li>
+        <li><b>Vai trò văn hóa:</b> A-ten là một trung tâm lớn về triết học, văn học, nghệ thuật, khoa học và kiến trúc, góp phần tạo nên những thành tựu quan trọng của nền văn minh Hy Lạp cổ đại.</li>
+      </ul>`
+  },
+  {
+    title: "Câu 2b. Nhận xét, đánh giá vai trò của giới thương nhân đối với sự phát triển của đô thị Bruges thời trung đại.",
+    html: `<p><b>Tư liệu:</b> “Từ thế kỉ XI, nghề sản xuất vải len ở thành phố Bruges (vùng Flanders, châu Âu) phát triển mạnh, thu hút đông đảo dân cư đến sinh sống và làm việc. Cuối thế kỉ XIII, các thương nhân Italia chọn Bruges làm cơ sở buôn bán thường xuyên; sau đó, nhiều thương nhân từ các khu vực khác của châu Âu cũng đến định cư và kinh doanh. Đến thế kỉ XIV, Bruges trở thành một trong những trung tâm thương mại quan trọng ở Tây Bắc châu Âu.”</p>
+      <ul>
+        <li><b>Thúc đẩy thương mại:</b> Hoạt động của thương nhân từ nhiều khu vực đã mở rộng mạng lưới buôn bán, biến Bruges thành nơi giao thương quốc tế.</li>
+        <li><b>Thúc đẩy sản xuất:</b> Hoạt động buôn bán tạo đầu ra cho sản phẩm vải len, khuyến khích sản xuất thủ công nghiệp và thúc đẩy kinh tế hàng hóa phát triển.</li>
+        <li><b>Thúc đẩy phát triển đô thị:</b> Thương nhân đến định cư làm dân cư tăng, nhu cầu xây dựng chợ, công trình và cơ sở phục vụ thương mại tăng lên, góp phần mở rộng đô thị.</li>
+        <li><b>Đánh giá:</b> Giới thương nhân là một trong những động lực quan trọng thúc đẩy Bruges trở thành trung tâm thương mại lớn của châu Âu thời trung đại. Hoạt động của họ kết hợp với điều kiện địa lí và sự phát triển sản xuất đã tạo nên sự hưng thịnh của đô thị.</li>
+      </ul>`
+  }
+];
+
+/* ---------- ĐỊA LÍ: TRẮC NGHIỆM ---------- */
+const GEO_MC = [
+  {
+    q: "Núi và sơn nguyên cao của châu Á tập trung chủ yếu ở đâu?",
+    options: ["Ven Bắc Băng Dương.", "Vùng trung tâm lục địa.", "Ven biển Đông Nam Á.", "Đồng bằng hạ lưu sông lớn."],
+    answer: 1,
+    explain: "Núi và sơn nguyên cao của châu Á tập trung chủ yếu ở vùng trung tâm lục địa (dãy Hi-ma-lay-a, sơn nguyên Tây Tạng, Thiên Sơn, An-tai…), tạo nên “nóc nhà của thế giới”."
+  },
+  {
+    q: "Khu vực nào của châu Á có nguồn dầu mỏ và khí tự nhiên phong phú quanh vịnh Péc-xích?",
+    options: ["Bắc Á.", "Trung Á.", "Đông Á.", "Tây Nam Á."],
+    answer: 3,
+    explain: "Vịnh Péc-xích nằm ở Tây Nam Á — khu vực chiếm khoảng một nửa trữ lượng dầu mỏ thế giới, nổi tiếng với các nước A-rập Xê-út, I-ran, I-rắc, Cô-oét…"
+  },
+  {
+    q: "Vì sao các đồng bằng ở hạ lưu sông lớn thuộc châu Á gió mùa thuận lợi cho việc trồng lúa nước?",
+    options: [
+      "Đất phù sa màu mỡ, nguồn nước dồi dào.",
+      "Đất mỏng, sườn dốc, thoát nước nhanh.",
+      "Ít mưa, nhiều cồn cát di động.",
+      "Mùa đông dài, đất đóng băng."
+    ],
+    answer: 0,
+    explain: "Hạ lưu sông lớn có đất phù sa màu mỡ, được bồi đắp hằng năm, lại có nguồn nước dồi dào và khí hậu gió mùa nóng ẩm — rất thuận lợi cho trồng lúa nước."
+  },
+  {
+    q: "Vì sao nhiều sông ở khu vực châu Á gió mùa có lượng nước thay đổi rõ rệt theo mùa?",
+    options: [
+      "Lòng sông rộng ở hạ lưu.",
+      "Sông chảy qua nhiều quốc gia.",
+      "Lượng mưa phân bổ theo mùa.",
+      "Cửa sông có nhiều phù sa."
+    ],
+    answer: 2,
+    explain: "Khí hậu gió mùa có mùa mưa và mùa khô rõ rệt. Mùa mưa lượng mưa lớn làm sông đầy nước, mùa khô mưa ít nên nước sông cạn — vì vậy chế độ nước sông thay đổi theo mùa."
+  },
+  {
+    q: "Dân cư châu Á tập trung đông ở nhóm khu vực nào?",
+    options: [
+      "Bắc Á, Trung Á và Tây Nam Á.",
+      "Đông Á, Nam Á và Đông Nam Á.",
+      "Trung Á, Bắc Á và Nam Á.",
+      "Bắc Á, Đông Á và Trung Á."
+    ],
+    answer: 1,
+    explain: "Dân cư châu Á phân bố không đều, tập trung đông nhất ở Đông Á, Nam Á và Đông Nam Á — những nơi có đồng bằng rộng, khí hậu thuận lợi, nông nghiệp phát triển."
+  },
+  {
+    q: "Tôn giáo nào ra đời ở Ấn Độ?",
+    options: ["Phật giáo.", "Hồi giáo.", "Ki-tô giáo.", "Do Thái giáo."],
+    answer: 0,
+    explain: "Phật giáo ra đời ở Ấn Độ vào khoảng thế kỉ VI TCN. Hồi giáo ra đời ở bán đảo A-rập, Ki-tô giáo ra đời ở vùng Pa-le-xtin, Do Thái giáo ra đời ở vùng Cận Đông."
+  },
+  {
+    q: "Cặp đô thị nào sau đây đều thuộc Đông Á?",
+    options: ["Tô-ky-ô và Băng Cốc.", "Bắc Kinh và Niu Đê-li.", "Xin-ga-po và Ma-ni-la.", "Tô-ky-ô và Thượng Hải."],
+    answer: 3,
+    explain: "Tô-ky-ô (Nhật Bản) và Thượng Hải (Trung Quốc) đều thuộc Đông Á. Băng Cốc, Xin-ga-po, Ma-ni-la thuộc Đông Nam Á; Niu Đê-li thuộc Nam Á."
+  },
+  {
+    q: "Theo cách phân chia các khu vực châu Á, Việt Nam thuộc khu vực nào?",
+    options: ["Đông Á.", "Nam Á.", "Đông Nam Á.", "Tây Nam Á."],
+    answer: 2,
+    explain: "Việt Nam nằm trong khu vực Đông Nam Á — gồm phần đất liền và phần hải đảo."
+  },
+  {
+    q: "Kiểu thảm thực vật nào phân bố trên diện tích rộng ở vùng Xi-bia thuộc Bắc Á?",
+    options: ["Rừng lá kim.", "Rừng nhiệt đới ẩm.", "Rừng ngập mặn.", "Rừng lá cứng Địa Trung Hải."],
+    answer: 0,
+    explain: "Vùng Xi-bia (Bắc Á) có khí hậu lạnh, khắc nghiệt nên thảm thực vật chủ yếu là rừng lá kim (tai-ga) phân bố trên diện tích rất rộng."
+  },
+  {
+    q: "Tại các vùng khô hạn ở Tây Nam Á, vì sao sản xuất nông nghiệp cần đặc biệt chú ý đến việc tưới tiết kiệm?",
+    options: [
+      "Đất canh tác thường bị đóng băng.",
+      "Lượng mưa thấp, bốc hơi mạnh.",
+      "Sông ngòi dày đặc, lũ kéo dài.",
+      "Mưa nhiều quanh năm."
+    ],
+    answer: 1,
+    explain: "Tây Nam Á có khí hậu khô hạn, lượng mưa rất thấp trong khi bốc hơi mạnh, nguồn nước khan hiếm — vì vậy cần tưới tiết kiệm (tưới nhỏ giọt, tưới phun mưa) để giảm thất thoát nước."
+  }
+];
+
+/* ---------- ĐỊA LÍ: ĐÚNG – SAI ---------- */
+const GEO_TF = [
+  {
+    intro: `<div class="passage"><b>Chủ đề: Dân cư và tự nhiên châu Á</b></div>`,
+    items: [
+      { text: "Ấn Độ thuộc khu vực Nam Á.", truth: true,
+        explain: "Đúng. Ấn Độ là quốc gia lớn nhất của khu vực Nam Á." },
+      { text: "Dân cư châu Á phân bố tương đối đồng đều giữa miền núi và đồng bằng.", truth: false,
+        explain: "Sai. Dân cư châu Á phân bố rất không đều: tập trung đông ở đồng bằng, ven biển; thưa thớt ở miền núi, cao nguyên, hoang mạc và vùng cực." },
+      { text: "Mưa lớn trên sườn núi mất lớp phủ thực vật làm tăng nguy cơ xói mòn đất.", truth: true,
+        explain: "Đúng. Khi mất lớp phủ thực vật, nước mưa chảy tràn trên sườn dốc với tốc độ lớn, cuốn trôi lớp đất màu → xói mòn mạnh." },
+      { text: "Ở một bản vùng cao có đất dốc, nên làm luống dọc theo hướng dốc để hạn chế đất bị rửa trôi.", truth: false,
+        explain: "Sai. Làm luống dọc theo hướng dốc sẽ tạo rãnh cho nước chảy xiết, làm xói mòn nhanh hơn. Đúng ra phải làm luống ngang theo đường đồng mức (vuông góc với hướng dốc) hoặc làm ruộng bậc thang." }
+    ]
+  },
+  {
+    intro: `<div class="passage"><b>Chủ đề: Thiên nhiên và đời sống ở các khu vực châu Á</b></div>`,
+    items: [
+      { text: "Đông Nam Á gồm phần đất liền và phần hải đảo.", truth: true,
+        explain: "Đúng. Đông Nam Á gồm phần đất liền (bán đảo Trung Ấn) và phần hải đảo (quần đảo Mã Lai)." },
+      { text: "Phần lớn các đô thị đông dân nhất châu Á tập trung ở Bắc Á.", truth: false,
+        explain: "Sai. Các đô thị đông dân nhất châu Á tập trung ở Đông Á, Nam Á và Đông Nam Á (Tô-ky-ô, Thượng Hải, Bắc Kinh, Niu Đê-li, Đắc-ca, Gia-các-ta…). Bắc Á dân cư rất thưa thớt." },
+      { text: "Ở vùng khô hạn, lượng mưa ít nên nhu cầu tưới cho cây trồng thường thấp.", truth: false,
+        explain: "Sai. Lượng mưa ít nhưng bốc hơi mạnh và cây trồng vẫn cần nước, nên nhu cầu tưới lại rất cao — cần tưới tiết kiệm." },
+      { text: "Một trang trại ở Tây Nam Á có nguồn nước hạn chế nên ưu tiên tưới nhỏ giọt để giảm thất thoát nước.", truth: true,
+        explain: "Đúng. Tưới nhỏ giọt đưa nước trực tiếp đến gốc cây, giảm bốc hơi và thấm sâu — phù hợp với vùng khô hạn, nguồn nước khan hiếm." }
+    ]
+  }
+];
+
+/* ---------- ĐỊA LÍ: TRẢ LỜI NGẮN ---------- */
+const GEO_SHORT = [
+  {
+    q: "Theo bản đồ chính trị trong sách giáo khoa, châu Á được chia thành bao nhiêu khu vực?",
+    answer: 6,
+    explain: "Châu Á được chia thành 6 khu vực: Bắc Á, Trung Á, Đông Á, Nam Á, Đông Nam Á và Tây Nam Á."
+  },
+  {
+    q: "Trong các nước Việt Nam, Nhật Bản, Thái Lan và In-đô-nê-xi-a, có bao nhiêu nước thuộc Đông Nam Á?",
+    answer: 3,
+    explain: "Việt Nam, Thái Lan và In-đô-nê-xi-a thuộc Đông Nam Á (3 nước). Nhật Bản thuộc khu vực Đông Á."
+  },
+  {
+    q: "Một lưu vực sông có lượng mưa cả năm là 1 600 mm, trong đó mùa mưa chiếm 80%. Tính lượng mưa mùa mưa (mm).",
+    answer: 1280,
+    explain: "Lượng mưa mùa mưa = 1 600 × 80% = 1 600 × 0,8 = 1 280 mm."
+  },
+  {
+    q: "Ở một vùng trồng lúa, lượng mưa tháng 7 là 320 mm và tháng 1 là 40 mm. Lượng mưa tháng 7 gấp bao nhiêu lần tháng 1?",
+    answer: 8,
+    explain: "320 : 40 = 8 (lần)."
+  }
+];
+
+/* ---------- ĐỊA LÍ: TỰ LUẬN ---------- */
+const GEO_ESSAY = [
+  {
+    title: "Câu 1. Trình bày đặc điểm vị trí địa lí và tự nhiên của khu vực Trung Á.",
+    html: `<ul>
+      <li><b>Vị trí:</b> Nằm sâu trong nội địa, không tiếp giáp đại dương.</li>
+      <li><b>Địa hình:</b> Thấp dần từ Đông → Tây; phía Đông là núi cao, phía Tây là cao nguyên và đồng bằng.</li>
+      <li><b>Khoáng sản:</b> Giàu dầu mỏ, than đá, sắt và kim loại màu.</li>
+      <li><b>Khí hậu:</b> Ôn đới lục địa, khô hạn, lượng mưa thấp, khoảng 300 – 400 mm/năm.</li>
+      <li><b>Sông ngòi:</b> Hai sông lớn Xưa Đa-ri-a và A-mu Đa-ri-a, đều đổ vào hồ A-ran.</li>
+      <li><b>Cảnh quan:</b> Chủ yếu thảo nguyên → bán hoang mạc → hoang mạc.</li>
+    </ul>`
+  },
+  {
+    title: "Câu 2. Trình bày đặc điểm vị trí địa lí và tự nhiên của khu vực Bắc Á.",
+    html: `<ul>
+      <li><b>Địa hình:</b> Chia thành 3 bộ phận: phía Tây là Đồng bằng Tây Xi-bia → ở giữa là Cao nguyên Trung Xi-bia → phía Đông là Miền núi Đông Xi-bia.</li>
+      <li><b>Khí hậu:</b> Lạnh giá, khắc nghiệt, mang tính lục địa sâu sắc.</li>
+      <li><b>Khoáng sản:</b> Phong phú, tiêu biểu: dầu mỏ, than đá, kim cương, vàng, đồng, thiếc…</li>
+      <li><b>Sông ngòi:</b> Khá dày, nhiều sông lớn như Ô-bi, I-ê-nít-xây, Lê-na; nguồn thủy năng lớn.</li>
+      <li><b>Rừng:</b> Diện tích rộng, chủ yếu là rừng lá kim, được bảo tồn tương đối tốt.</li>
+    </ul>`
+  },
+  {
+    title: "Câu 3. Cho bảng số liệu dân số châu Á 1990 – 2020. Nhận xét và nêu thuận lợi, khó khăn của dân số đông và tăng nhanh.",
+    html: `<p><b>Bảng số liệu:</b> Dân số châu Á giai đoạn 1990 – 2020 (đơn vị: triệu người)</p>
+      <table class="data">
+        <tr><th>Năm</th><th>1990</th><th>2000</th><th>2010</th><th>2020</th></tr>
+        <tr><td>Dân số</td><td>3 200</td><td>3 700</td><td>4 200</td><td>4 600</td></tr>
+      </table>
+      <p><b>a) Nhận xét:</b></p>
+      <ul>
+        <li>Dân số châu Á tăng liên tục qua các năm: từ 3 200 triệu người (1990) lên 4 600 triệu người (2020).</li>
+        <li>Tổng mức tăng: 1 400 triệu người, tức gấp khoảng 1,44 lần so với năm 1990.</li>
+        <li>Tốc độ tăng có xu hướng chậm dần: 1990 – 2000 tăng 500 triệu; 2000 – 2010 tăng 500 triệu; 2010 – 2020 tăng 400 triệu người.</li>
+      </ul>
+      <p><b>b) Thuận lợi và khó khăn:</b></p>
+      <ul>
+        <li><b>Thuận lợi:</b> Nguồn lao động dồi dào, thị trường tiêu thụ lớn, thu hút đầu tư nước ngoài, thúc đẩy sản xuất và phát triển kinh tế.</li>
+        <li><b>Khó khăn:</b> Gây áp lực lớn lên tài nguyên thiên nhiên và môi trường; khó giải quyết việc làm, nhà ở, giáo dục, y tế, an sinh xã hội; chất lượng cuộc sống khó nâng cao; nhiều nơi dân số tập trung quá đông gây quá tải hạ tầng.</li>
+      </ul>`
+  }
+];
+
+/* =========================================================
+   KHỞI TẠO & RENDER
+   ========================================================= */
+const LETTERS = ["A", "B", "C", "D"];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const RT = [];            // runtime state từng "item"
+const state = { answered: 0, correct: 0, total: 0 };
+
+const contentEl = document.getElementById("content");
+const doneEl = document.getElementById("doneCount");
+const totalEl = document.getElementById("totalCount");
+const corrEl = document.getElementById("correctCount");
+const pctEl = document.getElementById("pct");
+const barEl = document.getElementById("bar");
+const chkOpts = document.getElementById("shuffleOpts");
+const chkQs = document.getElementById("shuffleQs");
+const resetBtn = document.getElementById("resetBtn");
+
+/* ---------- Builders ---------- */
+
+function buildMC(q, num) {
+  const opts = q.options.map((t, i) => ({ text: t, correct: i === q.answer }));
+  if (chkOpts.checked) shuffle(opts);
+
+  const rtIdx = RT.length;
+  RT.push({ kind: "mc", opts, explain: q.explain, answered: false, chosen: -1 });
+  const correctIdx = opts.findIndex(o => o.correct);
+
+  const optsHtml = opts.map((o, oi) => `
+    <button class="opt" data-rt="${rtIdx}" data-oi="${oi}">
+      <span class="letter">${LETTERS[oi]}</span>
+      <span class="otext">${o.text}</span>
+      <span class="mark"></span>
+    </button>`).join("");
+
+  return `<div class="card" data-rtcard="${rtIdx}">
+    <div class="qhead"><span class="qnum">Câu ${num}</span></div>
+    <div class="qtext">${q.q}</div>
+    <div class="options">${optsHtml}</div>
+  </div>`;
+}
+
+function buildTF(block, num) {
+  const rows = block.items.map((it, ii) => {
+    const rtIdx = RT.length;
+    RT.push({ kind: "tf", truth: it.truth, explain: it.explain, answered: false, chosen: null });
+    return `<div class="tf-row">
+      <div class="tf-text"><b>${"abcd"[ii]})</b> ${it.text}</div>
+      <div class="tf-btns">
+        <button class="tf-btn" data-rt="${rtIdx}" data-val="true">Đ</button>
+        <button class="tf-btn" data-rt="${rtIdx}" data-val="false">S</button>
+      </div>
+      <div class="tf-explain hidden" data-rtex="${rtIdx}"></div>
+    </div>`;
+  }).join("");
+
+  return `<div class="card">
+    <div class="qhead"><span class="qnum">Câu ${num}</span></div>
+    ${block.intro || ""}
+    ${rows}
+  </div>`;
+}
+
+function buildShort(q, num) {
+  const rtIdx = RT.length;
+  RT.push({ kind: "short", value: q.answer, explain: q.explain, answered: false });
+
+  return `<div class="card" data-rtcard="${rtIdx}">
+    <div class="qhead"><span class="qnum">Câu ${num}</span></div>
+    <div class="qtext">${q.q}</div>
+    <div class="short-row">
+      <input class="short-input" data-rt="${rtIdx}" type="text" placeholder="Nhập kết quả (chỉ cần số)…">
+      <button class="btn btn-main short-check" data-rt="${rtIdx}">Kiểm tra</button>
+    </div>
+    <div class="explain hidden" data-rtex="${rtIdx}"></div>
+  </div>`;
+}
+
+function buildEssays(list) {
+  return list.map(e => `<details class="essay">
+    <summary>${e.title}</summary>
+    <div class="body">${e.html}</div>
+  </details>`).join("");
+}
+
+/* ---------- Render toàn bộ ---------- */
+
+function renderAll() {
+  RT.length = 0;
+  state.answered = 0;
+  state.correct = 0;
+
+  let html = "";
+
+  /* ============ PHẦN A: LỊCH SỬ ============ */
+  html += `<h2 class="part-title">PHẦN A: LỊCH SỬ</h2>
+           <p class="part-sub">Trắc nghiệm – Đúng/Sai – Tự luận</p>`;
+
+  html += `<h3 class="sub-title">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn</h3>`;
+  let histMC = HISTORY_MC.slice();
+  if (chkQs.checked) shuffle(histMC);
+  histMC.forEach((q, i) => { html += buildMC(q, i + 1); });
+
+  html += `<h3 class="sub-title">PHẦN II. Trắc nghiệm đúng – sai</h3>`;
+  HISTORY_TF.forEach((b, i) => { html += buildTF(b, i + 1); });
+
+  html += `<h3 class="sub-title">PHẦN III. Tự luận</h3>`;
+  html += buildEssays(HISTORY_ESSAY);
+
+  /* ============ PHẦN B: ĐỊA LÍ ============ */
+  html += `<h2 class="part-title">PHẦN B: ĐỊA LÍ</h2>
+           <p class="part-sub">Trắc nghiệm – Đúng/Sai – Trả lời ngắn – Tự luận</p>`;
+
+  html += `<h3 class="sub-title">PHẦN I. Trắc nghiệm nhiều lựa chọn</h3>`;
+  let geoMC = GEO_MC.slice();
+  if (chkQs.checked) shuffle(geoMC);
+  geoMC.forEach((q, i) => { html += buildMC(q, i + 1); });
+
+  html += `<h3 class="sub-title">PHẦN II. Trắc nghiệm đúng – sai</h3>`;
+  GEO_TF.forEach((b, i) => { html += buildTF(b, i + 1); });
+
+  html += `<h3 class="sub-title">PHẦN III. Trắc nghiệm trả lời ngắn</h3>`;
+  GEO_SHORT.forEach((q, i) => { html += buildShort(q, i + 1); });
+
+  html += `<h3 class="sub-title">PHẦN IV. Tự luận</h3>`;
+  html += buildEssays(GEO_ESSAY);
+
+  contentEl.innerHTML = html;
+
+  state.total = RT.length;
+  totalEl.textContent = state.total;
+  updateStats();
+}
+
+/* ---------- Xử lí trả lời ---------- */
+
+function record(isCorrect) {
+  state.answered++;
+  if (isCorrect) state.correct++;
+  updateStats();
+}
+
+function handleMC(btn) {
+  const rtIdx = Number(btn.dataset.rt);
+  const item = RT[rtIdx];
+  if (!item || item.answered) return;
+
+  const chosen = Number(btn.dataset.oi);
+  const correctIdx = item.opts.findIndex(o => o.correct);
+  item.answered = true;
+  item.chosen = chosen;
+
+  const card = btn.closest(".card");
+  card.querySelectorAll(".opt").forEach(b => {
+    const oi = Number(b.dataset.oi);
+    b.classList.add("locked");
+    if (oi === correctIdx) { b.classList.add("correct"); b.querySelector(".mark").textContent = "✓"; }
+    else if (oi === chosen) { b.classList.add("wrong"); b.querySelector(".mark").textContent = "✗"; }
+    else { b.classList.add("dim"); }
+  });
+  card.classList.add("answered");
+
+  const ex = document.createElement("div");
+  ex.className = "explain";
+  ex.innerHTML = `<div class="extitle">💡 Đáp án đúng: ${LETTERS[correctIdx]}</div>
+                  <div>${item.explain}</div>`;
+  card.appendChild(ex);
+
+  record(chosen === correctIdx);
+}
+
+function handleTF(btn) {
+  const rtIdx = Number(btn.dataset.rt);
+  const item = RT[rtIdx];
+  if (!item || item.answered) return;
+
+  const val = btn.dataset.val === "true";
+  item.answered = true;
+  item.chosen = val;
+
+  const row = btn.closest(".tf-row");
+  row.querySelectorAll(".tf-btn").forEach(b => {
+    b.classList.add("locked");
+    const bv = b.dataset.val === "true";
+    if (bv === item.truth) b.classList.add("correct");
+    else if (bv === val) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+
+  const ex = row.querySelector(".tf-explain");
+  ex.classList.remove("hidden");
+  ex.innerHTML = `<b>${item.truth ? "✅ Đúng" : "❌ Sai"}.</b> ${item.explain}`;
+
+  record(val === item.truth);
+}
+
+function handleShort(btn) {
+  const rtIdx = Number(btn.dataset.rt);
+  const item = RT[rtIdx];
+  if (!item || item.answered) return;
+
+  const input = document.querySelector(`.short-input[data-rt="${rtIdx}"]`);
+  const raw = input.value.trim();
+  if (!raw) { input.focus(); return; }
+
+  const cleaned = raw.replace(/[^\d.-]/g, "");
+  const num = parseFloat(cleaned);
+  if (isNaN(num)) {
+    input.classList.add("bad");
+    setTimeout(() => input.classList.remove("bad"), 900);
+    input.focus();
+    return;
+  }
+
+  const ok = Math.abs(num - item.value) < 0.01;
+  item.answered = true;
+  input.classList.add(ok ? "ok" : "bad");
+  input.disabled = true;
+  btn.disabled = true;
+  btn.style.opacity = ".55";
+  btn.style.cursor = "default";
+
+  const ex = document.querySelector(`.explain[data-rtex="${rtIdx}"]`);
+  ex.classList.remove("hidden");
+  ex.innerHTML = `<div class="extitle">${ok ? "✅ Chính xác! Đáp án: " : "❌ Chưa đúng. Đáp án: "}${item.value}</div>
+                  <div>${item.explain}</div>`;
+
+  record(ok);
+}
+
+/* ---------- Thống kê ---------- */
+
+function updateStats() {
+  doneEl.textContent = state.answered;
+  corrEl.textContent = state.correct;
+  const pct = state.answered ? Math.round(state.correct / state.answered * 100) : 0;
+  pctEl.textContent = pct + "%";
+  barEl.style.width = (state.total ? state.answered / state.total * 100 : 0) + "%";
+}
+
+/* ---------- Sự kiện ---------- */
+
+document.addEventListener("click", e => {
+  const mc = e.target.closest(".opt");
+  if (mc) { handleMC(mc); return; }
+
+  const tf = e.target.closest(".tf-btn");
+  if (tf) { handleTF(tf); return; }
+
+  const sc = e.target.closest(".short-check");
+  if (sc) { handleShort(sc); return; }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList.contains("short-input")) {
+    const rtIdx = e.target.dataset.rt;
+    const btn = document.querySelector(`.short-check[data-rt="${rtIdx}"]`);
+    if (btn) handleShort(btn);
+  }
+});
+
+chkOpts.addEventListener("change", renderAll);
+chkQs.addEventListener("change", renderAll);
+resetBtn.addEventListener("click", renderAll);
+
+/* ---------- Chạy ---------- */
+renderAll();
+</script>
+</body>
+</html>
